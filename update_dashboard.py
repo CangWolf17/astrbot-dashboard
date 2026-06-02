@@ -28,7 +28,7 @@ MOCK = {
 }
 
 def update():
-    path = '/tmp/astrbot-dashboard/dashboard.html'
+    path = '/tmp/astrbot-dashboard/index.html'
     with open(path) as f: html = f.read()
     # Update timestamp
     MOCK["activity"].insert(0, {"time": datetime.now().strftime("%H:%M"), "text": "Dashboard 数据自动更新"})
@@ -40,7 +40,7 @@ def update():
         html, flags=re.DOTALL
     )
     with open(path, 'w') as f: f.write(html)
-    subprocess.run(["git","-C","/tmp/astrbot-dashboard","add","dashboard.html"], check=True)
+    subprocess.run(["git","-C","/tmp/astrbot-dashboard","add","index.html"], check=True)
     r = subprocess.run(["git","-C","/tmp/astrbot-dashboard","diff","--cached","--quiet"], capture_output=True)
     if r.returncode == 0:
         print("No changes.")
