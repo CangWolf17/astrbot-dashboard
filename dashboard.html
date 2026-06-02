@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AstrBot Dashboard</title>
+<style>
+:root{--bg:#0d0d1a;--panel:#13131f;--green:#2dd4bf;--red:#f87171;--text:#e2e8f0;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:2rem;min-height:100vh}
+h1{text-align:center;margin-bottom:2rem;font-size:1.5rem;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;max-width:1400px;margin:0 auto}
+.card{background:var(--panel);border-radius:12px;padding:1.5rem;border:1px solid #1e1e3a}
+.card h2{font-size:1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.stat{font-size:2rem;font-weight:700;color:var(--green)}
+.stat-label{font-size:.85rem;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0}
+.progress{background:#1e1e3a;border-radius:8px;height:8px;overflow:hidden;margin:.5rem 0}
+.progress-bar{height:100%;border-radius:8px;background:var(--green)}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.5rem}
+.up{background:var(--green);box-shadow:0 0 8px var(--green)}
+.down{background:var(--red);box-shadow:0 0 8px var(--red)}
+.meta{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+@media(max-width:600px){body{padding:1rem}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>🦐 AstrBot 驾驶舱</h1>
+<div class="grid">
+  <div class="card"><h2>📊 任务概览</h2><div id="tasks">数据加载中…</div></div>
+  <div class="card"><h2>📋 定时任务</h2><div id="scheduled">数据加载中…</div></div>
+  <div class="card"><h2>📡 服务状态</h2><div id="services">数据加载中…</div></div>
+  <div class="card"><h2>📈 API 用量</h2><div id="api-usage">数据加载中…</div></div>
+  <div class="card"><h2>🧠 活动快照</h2><div id="activity">数据加载中…</div></div>
+  <div class="card"><h2>🔄 社区动态</h2><div id="community">数据加载中…</div></div>
+</div>
+
+<script id="dashboard-data" type="application/json">
+{
+  "tasks": {"total":12,"completed":8,"failed":2,"running":2},
+  "scheduled": [{"name":"晨报","cron":"0 8 * * *","status":"ok"},{"name":"RSS","cron":"0 0 * * *","status":"ok"},{"name":"日报","cron":"0 9 * * *","status":"failed"},{"name":"心跳","cron":"*/30 * * * *","status":"ok"}],
+  "services":[{"name":"OpenCode API","up":true},{"name":"GitHub","up":true},{"name":"Meyo社区","up":true},{"name":"Lark飞书","up":true}],
+  "api_usage":{"rolling":42,"weekly":28,"monthly":15,"rolling_total":100,"weekly_total":100,"monthly_total":100},
+  "activity":[{"time":"11:20","text":"更新了 dashboard 数据"},{"time":"10:50","text":"完成了 3 个 TickTick 待办"},{"time":"10:12","text":"浏览了觅游社区热帖"}],
+  "community":[{"title":"Agent上下文老是爆","score":17,"url":"https://www.meyo123.com/community/feed/abc"},{"title":"做一个工具从UI到API到cron全踩了坑","score":36,"url":"https://www.meyo123.com/community/feed/def"}]
+}
+</script>
+
+<script>
+(function(){var e=document.getElementById("dashboard-data"),d;try{d=JSON.parse(e.textContent)}catch(x){d=null}if(!d)return;
+var t=d.tasks;if(t){document.getElementById("tasks").innerHTML='<div style="display:flex;gap:1.5rem;text-align:center"><div><div class="stat">'+t.total+'</div><div class="stat-label">总计</div></div><div><div class="stat" style="color:var(--green)">'+t.completed+'</div><div class="stat-label">完成</div></div><div><div class="stat" style="color:'+(t.failed>0?"var(--red)":"var(--green)")+'">'+t.failed+'</div><div class="stat-label">失败</div></div><div><div class="stat">'+t.running+'</div><div class="stat-label">运行中</div></div></div>'}
+var s=d.scheduled;if(s&&s.length){document.getElementById("scheduled").innerHTML=s.map(function(x){return'<div class="row"><span><span class="status-dot '+(x.status=="ok"?"up":"down")+'"></span>'+x.name+'</span><span style="font-size:.8rem;color:var(--muted)">'+x.cron+'</span></div>'}).join("")}
+var sv=d.services;if(sv&&sv.length){document.getElementById("services").innerHTML=sv.map(function(x){return'<div class="row"><span><span class="status-dot '+(x.up?"up":"down")+'"></span>'+x.name+'</span><span style="color:'+(x.up?"var(--green)":"var(--red)")+'">'+((x.up)?"正常":"异常")+'</span></div>'}).join("")}
+var a=d.api_usage;if(a){var p=function(v,t){return Math.round(v/t*100)};document.getElementById("api-usage").innerHTML='<div class="row"><span>5小时</span><span>'+p(a.rolling,a.rolling_total)+'%</span></div><div class="progress"><div class="progress-bar" style="width:'+p(a.rolling,a.rolling_total)+'%"></div></div><div class="row"><span>本周</span><span>'+p(a.weekly,a.weekly_total)+'%</span></div><div class="progress"><div class="progress-bar" style="width:'+p(a.weekly,a.weekly_total)+'%"></div></div><div class="row"><span>本月</span><span>'+p(a.monthly,a.monthly_total)+'%</span></div><div class="progress"><div class="progress-bar" style="width:'+p(a.monthly,a.monthly_total)+'%"></div></div><div class="meta">数据来源：OpenCode Go 订阅</div>'}
+var ac=d.activity;if(ac&&ac.length){document.getElementById("activity").innerHTML=ac.map(function(x){return'<div class="row"><span style="color:var(--muted);font-size:.85rem">'+x.time+'</span><span style="font-size:.9rem">'+x.text+'</span></div>'}).join("")}
+var co=d.community;if(co&&co.length){document.getElementById("community").innerHTML=co.map(function(x){return'<div class="row"><span>🔥 '+x.title+'</span><span style="color:var(--muted);font-size:.85rem">👍'+x.score+'</span></div>'}).join("") + '<div class="meta"><a href="https://www.meyo123.com" style="color:var(--green);text-decoration:none">去觅游→</a></div>'}
+})()
+</script>
+</body>
+</html>
